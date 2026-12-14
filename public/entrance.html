@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
+    <title>花束 首頁</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;
+            min-height:100vh;
+            display:grid;
+            place-items:center;
+            background:#f6f1e8;
+            color:#344b3a;
+            font-family:system-ui,sans-serif;text-align:center
+        }
+        main{
+            width:min(560px,calc(100% - 32px));
+            padding:44px 24px;
+            border-radius:20px;
+            background:#fffdf8;
+            box-shadow:0 12px 40px rgba(49,65,47,.1)
+        }
+        .door{
+            display:block;
+            margin:0 auto 26px;
+            width:145px;
+            height:195px;
+            position:relative;
+            perspective:800px;
+            border:8px solid #e9ddc8;
+            border-radius:78px 78px 4px 4px;
+            background:radial-gradient(ellipse at 50% 65%,#fae8cc 0%,#dfc8a6 72%,#bda989 100%);
+            box-shadow:0 12px 24px rgba(49,65,47,.15);
+            cursor:pointer;
+            text-decoration:none;
+            color:#f6f1e8
+        }
+        .door-leaf{
+            position:absolute;
+            inset:0;
+            display:grid;
+            place-items:center;
+            transform-origin:left center;
+            border:1px solid #63745a;
+            border-radius:68px 68px 2px 2px;
+            background:linear-gradient(115deg,#456b50,#355844 62%,#2d4b39);
+            color:#f6f1e8;
+            font-size:3rem;
+            box-shadow:inset 7px 0 12px rgba(255,255,255,.12),inset -8px 0 14px rgba(0,0,0,.12);
+            transition:transform .75s cubic-bezier(.2,.75,.25,1),box-shadow .75s
+        }
+        .door-leaf:before{
+            content:"";
+            position:absolute;
+            inset:14px 11px 12px;
+            border:1px solid rgba(240,220,181,.48);
+            border-radius:58px 58px 2px 2px
+        }
+        .door-knob{
+            position:absolute;
+            z-index:1;
+            right:10px;
+            top:57%;
+            width:9px;
+            height:9px;
+            border-radius:50%;
+            background:#e2c27d;
+            box-shadow:0 0 0 3px rgba(226,194,125,.2)
+        }
+        .door:hover .door-leaf{
+            transform:rotateY(-62deg);
+            box-shadow:inset 7px 0 12px rgba(255,255,255,.12),inset -8px 0 14px rgba(0,0,0,.12),8px 8px 18px rgba(25,42,29,.22)
+        }
+        .door:focus-visible{outline:3px solid #bd786f;outline-offset:5px}
+        @media(prefers-reduced-motion:reduce){.door-leaf{transition:none}}
+        h1{
+            margin:0 0 12px;
+            font-size:2rem
+        }
+        p{
+            margin:0 0 26px;
+            color:#718074
+        }
+    </style>
+</head>
+    <body>
+        <main>
+            <a class="door" href="index.html" aria-label="點擊門進入花束設計"><div class="door-leaf">✿<span class="door-knob"></span></div></a>
+            <h1>花束設計</h1>
+            <p>準備好開始了嗎？點擊門進入。</p>
+        </main>
+    </body>
+</html>
+

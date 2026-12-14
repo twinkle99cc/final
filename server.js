@@ -4,7 +4,7 @@ import 'dotenv/config';
 
 const app = express();
 app.use(express.json());
-app.get('/', (req, res) => res.redirect('/home.html'));
+app.get('/', (req, res) => res.redirect('/entrance.html'));
 app.use(express.static('public')); // 自動提供 public 資料夾裡的網頁
 
 if (!process.env.GEMINI_API_KEY) {

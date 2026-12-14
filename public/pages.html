@@ -3,18 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
 <title>花束設計 — 下一頁</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f1e8;color:#344b3a;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:24px}.card{width:min(700px,100%);min-height:350px;padding:clamp(28px,7vw,56px);border-radius:20px;background:#fffdf8;box-shadow:0 12px 40px rgba(49,65,47,.1)}.step{color:#bd786f;font-size:.8rem;letter-spacing:.12em}h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem)}p{color:#718074;line-height:1.8}.placeholder{min-height:140px;margin-top:26px;padding:22px;border:1px dashed #c9d0c4;border-radius:14px;color:#8b9688}.controls{position:fixed;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-between;pointer-events:none}.controls button{pointer-events:auto;border:0;border-radius:999px;padding:13px 20px;background:#355844;color:#fff;cursor:pointer;font:inherit}.controls button.secondary{border:1px solid #cbd4c7;background:#fffdf8;color:#355844}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f1e8;color:#344b3a;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:24px}.card{width:min(700px,100%);min-height:350px;padding:clamp(28px,7vw,56px);border-radius:20px;background:#fffdf8;box-shadow:0 12px 40px rgba(49,65,47,.1)}.step{color:#bd786f;font-size:.8rem;letter-spacing:.12em}h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem)}p{color:#718074;line-height:1.8}.placeholder{min-height:140px;margin-top:26px;padding:22px;border:1px dashed #c9d0c4;border-radius:14px;color:#8b9688}.controls{position:fixed;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-between;pointer-events:none}.controls button{pointer-events:auto;width:150px;height:46px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:#355844;color:#fff;cursor:pointer;font:0.9rem system-ui,sans-serif}.controls button.secondary{border:1px solid #cbd4c7;background:#fffdf8;color:#355844}.controls #nextButton:hover{background:#254433}@media(max-width:520px){.controls{left:16px;right:16px;bottom:10px}}
+</style>
+<style>
+.page-shell{width:min(700px,100%)}
+.progress-dashes{display:flex;gap:10px;margin-bottom:14px}
+.progress-dashes span{flex:1;height:4px;border-radius:999px;background:#e5e9e2}
+.progress-dashes span.active{background:#355844}
 </style>
 </head>
 <body>
+<div class="page-shell">
+  <div class="progress-dashes" id="progressDashes" aria-label="第 2 步，共 5 步"><span class="active"></span><span class="active"></span><span></span><span></span><span></span></div>
 <main class="card">
   <div class="step" id="stepLabel"></div>
   <h1 id="pageTitle"></h1>
   <p>這是簡單的頁面跳轉原型，內容可以之後再加入。</p>
   <div class="placeholder">此頁內容預留中</div>
 </main>
+</div>
 <nav class="controls" aria-label="頁面導覽">
   <button class="secondary" id="previousButton">← 上一頁</button>
   <button id="nextButton">下一頁 →</button>
@@ -26,7 +36,8 @@ const title=document.getElementById('pageTitle');
 const label=document.getElementById('stepLabel');
 const previous=document.getElementById('previousButton');
 const next=document.getElementById('nextButton');
-function render(){title.textContent=titles[page];label.textContent=String(page+1).padStart(2,'0')+' / 04';previous.textContent=page===0?'← 回到 AI 頁面':'← 上一頁';next.textContent=page===titles.length-1?'回到第一頁':'下一頁 →';}
+const progressDashes=document.getElementById('progressDashes');
+function render(){title.textContent=titles[page];label.textContent=String(page+1).padStart(2,'0')+' / 04';previous.textContent=page===0?'← 回到 AI 頁面':'← 上一頁';next.textContent=page===titles.length-1?'回到第一頁':'下一頁 →';progressDashes.setAttribute('aria-label','第 '+(page+2)+' 步，共 5 步');progressDashes.querySelectorAll('span').forEach((dash,index)=>dash.classList.toggle('active',index<page+2));}
 previous.addEventListener('click',()=>{if(page===0){window.location.href='index.html';return;}page-=1;render();});
 next.addEventListener('click',()=>{if(page===titles.length-1){page=0;}else{page+=1;}render();});
 render();
