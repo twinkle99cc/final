@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 花束圖片生成器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{min-height:100vh;background:#f0f2f5;display:flex;justify-content:center;align-items:flex-start;padding:24px 20px 92px}
+.chat-container{width:100%;max-width:900px;height:calc(100vh - 116px);min-height:420px;max-height:900px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:18px 24px;background:#1a73e8;color:#fff;font-size:1.2rem;font-weight:bold}
+.chat-messages{flex:1;padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.message{max-width:82%;padding:14px 18px;border-radius:14px;line-height:1.6;font-size:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.user-message{align-self:flex-end;background:#1a73e8;color:#fff;border-bottom-right-radius:4px}
+.ai-message{align-self:flex-start;background:#f1f3f4;color:#202124;border-bottom-left-radius:4px}
+.ai-message img{display:block;max-width:100%;height:auto;margin-top:10px;border-radius:10px}
+.chat-input-area{display:flex;gap:12px;padding:16px 24px;border-top:1px solid #e0e0e0;background:#fff}
+textarea{flex:1;height:54px;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:1rem;resize:none;outline:none}
+textarea:focus{border-color:#1a73e8}
+#sendBtn{padding:0 28px;background:#1a73e8;color:#fff;border:0;border-radius:10px;font-size:1rem;font-weight:bold;cursor:pointer}
+#sendBtn:disabled{background:#9aa0a6;cursor:wait}
+.next-page{position:fixed;right:24px;bottom:20px;z-index:5;padding:13px 22px;border:0;border-radius:999px;background:#355844;color:#fff;font-size:.95rem;text-decoration:none;cursor:pointer;box-shadow:0 8px 22px rgba(34,70,48,.22)}
+.next-page:hover{background:#254433}
+@media(max-width:520px){body{padding:12px 12px 82px}.chat-container{height:calc(100vh - 104px);min-height:360px}.chat-header{padding:15px 18px}.chat-messages{padding:16px}.chat-input-area{padding:12px;gap:8px}textarea{min-width:0;padding:12px}#sendBtn{padding:0 16px}.next-page{right:16px;bottom:14px}}
+</style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="chat-header">AI 花束圖片生成器</div>
+  <div class="chat-messages" id="chatMessages"><div class="message ai-message">你好！描述你想生成的花束，我來幫你畫。</div></div>
+  <div class="chat-input-area">
+    <textarea id="promptInput" placeholder="描述你想生成的花束（按 Enter 生成，Shift + Enter 換行）..."></textarea>
+    <button id="sendBtn">生成圖片</button>
+  </div>
+</div>
+<a class="next-page" href="pages.html">下一頁 →</a>
+<script>
+const chatMessages=document.getElementById('chatMessages');
+const promptInput=document.getElementById('promptInput');
+const sendBtn=document.getElementById('sendBtn');
+function appendMessage(text,isUser){const div=document.createElement('div');div.className='message '+(isUser?'user-message':'ai-message');div.textContent=text;chatMessages.appendChild(div);chatMessages.scrollTop=chatMessages.scrollHeight;return div;}
+async function sendMessage(){
+  const text=promptInput.value.trim();
+  if(!text)return;
+  appendMessage(text,true);
+  promptInput.value='';
+  sendBtn.disabled=true;
+  const loadingDiv=appendMessage('生成圖片中...',false);
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'圖片生成失敗。');
+    loadingDiv.textContent=data.reply||(data.image?'圖片生成完成。':'沒有收到圖片。');
+    if(data.image){const image=document.createElement('img');image.src='data:'+(data.mimeType||'image/png')+';base64,'+data.image;image.alt='Gemini 生成的圖片';loadingDiv.appendChild(image);}
+  }catch(err){loadingDiv.textContent=err.message||'發生錯誤，無法連線到伺服器。';}
+  finally{sendBtn.disabled=false;promptInput.focus();}
+}
+sendBtn.addEventListener('click',sendMessage);
+promptInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+</script>
+</body>
+</html>

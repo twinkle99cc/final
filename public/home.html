@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花束 首頁</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;
+            min-height:100vh;
+            display:grid;
+            place-items:center;
+            background:#f6f1e8;
+            color:#344b3a;
+            font-family:system-ui,sans-serif;text-align:center
+        }
+        main{
+            width:min(560px,calc(100% - 32px));
+            padding:44px 24px;
+            border-radius:20px;
+            background:#fffdf8;
+            box-shadow:0 12px 40px rgba(49,65,47,.1)
+        }
+        .door{
+            width:145px;
+            height:195px;
+            margin:0 auto 26px;
+            display:grid;
+            place-items:center;
+            border:8px solid #e9ddc8;border-radius:78px 78px 4px 4px;
+            background:#355844;
+            color:#f6f1e8;
+            font-size:3rem
+        }
+        h1{
+            margin:0 0 12px;
+            font-size:2rem
+        }
+        p{
+            margin:0 0 26px;
+            color:#718074
+        }
+        a{
+            display:inline-block;
+            padding:13px 22px;
+            border-radius:999px;
+            background:#355844;
+            color:white;text-decoration:none
+        }
+    </style>
+</head>
+    <body>
+        <main>
+            <div class="door" aria-hidden="true">✿</div>
+            <h1>花束設計</h1>
+            <p>準備好開始了嗎？</p>
+            <a href="index.html">推門進入 →</a>
+        </main>
+    </body>
+</html>
+
