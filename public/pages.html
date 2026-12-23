@@ -1,260 +1,84 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
-<title>花束設計流程</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f1e8;color:#344b3a;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:24px 24px 90px}
-.flow-shell{width:min(700px,100%)}
-.progress-dashes{display:flex;gap:10px;margin-bottom:14px}
-.progress-dashes span{flex:1;height:4px;border-radius:999px;background:#e5e9e2;transition:background .2s}
-.progress-dashes span.active{background:#355844}
-.card{width:100%;min-height:350px;padding:clamp(28px,7vw,56px);border-radius:20px;background:#fffdf8;box-shadow:0 12px 40px rgba(49,65,47,.1)}
-.step{color:#bd786f;font-size:.8rem;letter-spacing:.12em}
-h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem);font-weight:600}
-.lead{color:#718074;line-height:1.8}
-.page{display:none}.page.active{display:block}
-.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
-.option{min-height:94px;padding:16px;border:1px solid #d7ded2;border-radius:16px;background:#fffefa;color:#344b3a;text-align:left;cursor:pointer;transition:.18s}
-.option:hover{border-color:#bd786f;transform:translateY(-2px);background:#faf7f0}
-.option.selected{border-color:#355844;background:#edf2e9;box-shadow:inset 0 0 0 1px #355844}
-.option strong{display:block;margin-bottom:6px;font-size:1rem}
-.option small{color:#718074;line-height:1.5}
-.swatch{display:inline-block;width:28px;height:28px;margin-bottom:8px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
-.count-options{grid-template-columns:repeat(6,minmax(0,1fr))}
-.count-options .option{min-height:82px;text-align:center}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
-.summary-item{padding:15px;border-radius:14px;background:#f3f0e8}
-.summary-item small{display:block;margin-bottom:5px;color:#718074;font-size:.75rem}
-.summary-item strong{font-size:.95rem}
-.profile-summary{grid-column:1/-1;white-space:pre-wrap;max-height:100px;overflow:auto}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
-.controls{position:fixed;left:20px;right:20px;bottom:20px;display:flex;justify-content:space-between;pointer-events:none}
-.controls button{pointer-events:auto;width:150px;height:46px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:1px solid #cbd4c7;border-radius:999px;background:#fffdf8;color:#355844;cursor:pointer;font:.9rem system-ui,sans-serif}
-.controls button.primary{border-color:#355844;background:#355844;color:#fff}
-.controls button.primary:hover{background:#254433}
-.forward-actions{display:flex;gap:10px;pointer-events:auto}
-.controls button.skip-page{background:#fffdf8;color:#355844;border-color:#cbd4c7}
-.controls button.skip-page:hover{background:#f3f0e8}
-.controls button:disabled{opacity:.6;cursor:wait}
-.controls[hidden]{display:none}
-.secondary-action{padding:12px 18px;border:1px solid #cbd4c7;border-radius:999px;background:transparent;color:#355844;cursor:pointer;font: .9rem system-ui,sans-serif}
-.result-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:22px;align-items:start;margin-top:18px}
-.result-preview{min-height:250px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:linear-gradient(145deg,#f2e7de,#e7eddf);color:#8e9b86;font-size:3.5rem}
-.result-preview img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
-.result-status{min-height:28px;margin-top:12px;color:#718074;font-size:.88rem;line-height:1.6}
-.result-status.error{color:#a4423c}
-.step-status{min-height:22px;margin-top:14px;color:#a4423c;font-size:.88rem;line-height:1.5}
-.spinner{width:22px;height:22px;margin-right:9px;border:3px solid #dce4d8;border-top-color:#355844;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
-.loading-state,.output-state{min-height:350px;display:grid;align-content:center;justify-items:center;text-align:center}
-.loading-state h1,.output-state h1{font-size:clamp(1.8rem,5vw,2.5rem)}
-.loading-state p,.output-state p{max-width:440px;color:#718074;line-height:1.8}
-.loading-spinner{width:58px;height:58px;margin:8px 0 18px;border:5px solid #dce4d8;border-top-color:#355844;border-radius:50%;animation:spin .85s linear infinite}
-.output-state{justify-items:stretch;text-align:left}
-.output-state h1,.output-state p{text-align:center;justify-self:center}
-.output-preview{width:min(100%,520px);min-height:250px;margin:20px auto;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#f2e7de,#e7eddf);display:grid;place-items:center}
-.output-preview img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain}
-.output-state .secondary-action{justify-self:center}
-.view[hidden]{display:none!important}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:620px){body{padding:18px 16px 82px}.card{padding:28px 22px}.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.option{padding:13px;min-height:88px}.count-options{grid-template-columns:repeat(3,minmax(0,1fr))}.count-options .option{min-height:76px}.controls{left:16px;right:16px;bottom:10px}.result-layout{grid-template-columns:1fr}.result-preview{min-height:210px}.summary{grid-template-columns:1fr}.profile-summary{grid-column:auto}}
-@media(max-width:620px){.controls button{width:auto;min-width:112px}.controls button.primary{min-width:128px}.controls button.skip-page{min-width:70px}.forward-actions{gap:8px}}
-@media(max-width:360px){.controls button{min-width:88px}.controls button.primary{min-width:116px}.controls button.skip-page{min-width:62px}.forward-actions{gap:6px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
+  <link rel="stylesheet" href="floral-ui.css">
+  <title>花束設計｜Maison Fleur</title>
 </head>
 <body>
-<div class="flow-shell">
-  <div class="progress-dashes" id="progressDashes" aria-label="第 2 步，共 5 步"><span class="active"></span><span class="active"></span><span></span><span></span><span></span></div>
-  <main class="card">
-    <section class="page active" data-field="color">
-      <div class="step">01 / 04</div><h1>先選一個色系</h1><p class="lead">挑選最接近你想傳達心意的色彩氛圍。</p>
-      <div class="options" data-options="color">
-        <button class="option" data-value="柔霧粉色系，溫柔浪漫"><span class="swatch" style="background:linear-gradient(135deg,#f4d0cd,#d89191)"></span><strong>柔霧粉</strong><small>溫柔、浪漫</small></button>
-        <button class="option" data-value="奶油白與米色的大地色系"><span class="swatch" style="background:linear-gradient(135deg,#fff9e9,#c8b89b)"></span><strong>奶油大地</strong><small>自然、沉靜</small></button>
-        <button class="option" data-value="明亮活潑的橘黃色系"><span class="swatch" style="background:linear-gradient(135deg,#ffe08a,#ee965e)"></span><strong>暖陽橘黃</strong><small>明亮、開朗</small></button>
-        <button class="option" data-value="清新優雅的紫色系"><span class="swatch" style="background:linear-gradient(135deg,#d9cce8,#9e83b6)"></span><strong>薄暮紫</strong><small>清新、優雅</small></button>
-        <button class="option" data-value="清爽自然的白綠色系"><span class="swatch" style="background:linear-gradient(135deg,#fffefa,#a6bc9e)"></span><strong>清新白綠</strong><small>乾淨、自在</small></button>
-        <button class="option" data-value="藍色與白色的清透色系"><span class="swatch" style="background:linear-gradient(135deg,#e2eff1,#91b7c0)"></span><strong>晴空藍白</strong><small>清透、安靜</small></button>
-      </div>
-    </section>
-
-    <section class="page" data-field="count" hidden>
-      <div class="step">02 / 04</div><h1>想送幾朵花？</h1><p class="lead">選一個你喜歡的數字，花束會依照數量呈現。</p>
-      <div class="options count-options" data-options="count">
-        <button class="option" data-value="3"><strong>3 朵</strong><small>小小心意</small></button>
-        <button class="option" data-value="6"><strong>6 朵</strong><small>恰好浪漫</small></button>
-        <button class="option" data-value="9"><strong>9 朵</strong><small>長長久久</small></button>
-        <button class="option" data-value="12"><strong>12 朵</strong><small>滿滿祝福</small></button>
-        <button class="option" data-value="18"><strong>18 朵</strong><small>盛開心意</small></button>
-        <button class="option" data-value="24"><strong>24 朵</strong><small>豐盛花園</small></button>
-      </div>
-    </section>
-
-    <section class="page" data-field="style" hidden>
-      <div class="step">03 / 04</div><h1>選擇花束風格</h1><p class="lead">挑一種主花或花材風格，替這份心意定下樣子。</p>
-      <div class="options" data-options="style">
-        <button class="option" data-value="以玫瑰為主角的經典浪漫花束"><strong>🌹 玫瑰</strong><small>經典、浪漫</small></button>
-        <button class="option" data-value="以向日葵為主角的明亮花束"><strong>🌻 向日葵</strong><small>陽光、開朗</small></button>
-        <button class="option" data-value="以鬱金香為主角的簡約花束"><strong>🌷 鬱金香</strong><small>溫柔、簡約</small></button>
-        <button class="option" data-value="多種花材自然混搭的田園花束"><strong>💐 自然混合</strong><small>豐富、有層次</small></button>
-        <button class="option" data-value="以百合為主角的優雅花束"><strong>百合</strong><small>清雅、大方</small></button>
-        <button class="option" data-value="以滿天星為主的輕盈花束"><strong>✦ 滿天星</strong><small>細緻、輕盈</small></button>
-      </div>
-    </section>
-
-    <section class="page" id="resultPage" hidden>
-      <div class="view" id="reviewState">
-        <div class="step">04 / 04</div><h1>確認你的花束設計</h1><p class="lead" id="reviewLead">確認下面的選擇，接著就會開始為你生成花束。</p>
-        <div class="summary">
-          <div class="summary-item"><small>送禮對象</small><strong class="profile-summary" id="summaryProfile"></strong></div>
-          <div class="summary-item"><small>色系</small><strong id="summaryColor"></strong></div>
-          <div class="summary-item"><small>朵數</small><strong id="summaryCount"></strong></div>
-          <div class="summary-item"><small>花束風格</small><strong id="summaryStyle"></strong></div>
+  <div class="studio">
+    <header class="studio-brand" aria-label="Maison Fleur 花藝設計工作室">
+      <span class="brand-mark" data-illustration="mark"></span>
+      <div><span class="brand-name">MAISON FLEUR</span><span class="brand-caption">花藝設計工作室</span></div>
+    </header>
+    <ol class="studio-steps" aria-label="花束設計進度"></ol>
+    <main class="studio-card">
+      <section class="page active" data-field="color" aria-labelledby="colorTitle">
+        <div class="card-heading">
+          <p class="eyebrow">STEP 02 / 05</p>
+          <h1 id="colorTitle" tabindex="-1">先選一個色系</h1>
+          <p class="lead">挑選最接近你想傳達心意的色彩氛圍。</p>
         </div>
-        <div class="result-status" id="resultStatus" aria-live="polite"></div>
-      </div>
-      <div class="view loading-state" id="loadingState" hidden role="status" aria-live="polite">
-        <div class="loading-spinner" aria-hidden="true"></div>
-        <h1>正在為你創作花束</h1>
-        <p>正在依照對方的個性、喜好和你的花束選擇生成圖片，請稍候一下。</p>
-      </div>
-      <div class="view output-state" id="outputState" hidden>
-        <div class="step">設計完成</div><h1>你的專屬花束</h1>
-        <p id="outputReply">這是依照前面回答設計的花束。</p>
-        <div class="output-preview" id="outputPreview"></div>
-        <button class="secondary-action" id="regenerateButton">再生成一次</button>
-      </div>
-    </section>
-    <div class="step-status" id="stepStatus" role="status" aria-live="polite"></div>
-  </main>
-</div>
-<nav class="controls" aria-label="頁面導覽">
-  <button id="previousButton">← 上一步</button>
-  <div class="forward-actions">
-    <button class="skip-page" id="skipPageButton" type="button">略過</button>
-    <button class="primary" id="nextButton">下一步 →</button>
+        <div class="choice-grid tile-grid" data-options="color" role="group" aria-label="選擇色系"></div>
+      </section>
+      <section class="page" data-field="count" aria-labelledby="countTitle" hidden>
+        <div class="card-heading">
+          <p class="eyebrow">STEP 03 / 05</p>
+          <h1 id="countTitle" tabindex="-1">想送幾朵花？</h1>
+          <p class="lead">選一個你喜歡的數字，花束會依照數量呈現。</p>
+        </div>
+        <div class="choice-grid tile-grid" data-options="count" role="group" aria-label="選擇朵數"></div>
+      </section>
+      <section class="page" data-field="style" aria-labelledby="styleTitle" hidden>
+        <div class="card-heading">
+          <p class="eyebrow">STEP 04 / 05</p>
+          <h1 id="styleTitle" tabindex="-1">選擇花束風格</h1>
+          <p class="lead">挑一種主花或花材風格，替這份心意定下樣子。</p>
+        </div>
+        <div class="choice-grid tile-grid" data-options="style" role="group" aria-label="選擇花束風格"></div>
+      </section>
+      <section class="page" id="resultPage" aria-labelledby="reviewTitle" hidden>
+        <div id="reviewState">
+          <div class="card-heading">
+            <p class="eyebrow">STEP 05 / 05</p>
+            <h1 id="reviewTitle" tabindex="-1">確認你的花束設計</h1>
+            <p class="lead">確認這些選擇後，就可以開始生成花束。</p>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-item wide"><small>送禮對象</small><strong id="summaryProfile"></strong></div>
+            <div class="summary-item"><small>色系</small><strong id="summaryColor"></strong></div>
+            <div class="summary-item"><small>朵數</small><strong id="summaryCount"></strong></div>
+            <div class="summary-item wide"><small>花束風格</small><strong id="summaryStyle"></strong></div>
+          </div>
+          <p class="notice" id="resultStatus" role="status"></p>
+        </div>
+        <div class="loading-state" id="loadingState" role="status" hidden>
+          <p class="eyebrow">CREATING YOUR BOUQUET</p>
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <h1>正在為你創作花束</h1>
+          <p class="lead">正在依照你的選擇生成圖片，請稍候一下。</p>
+        </div>
+        <div class="output-state" id="outputState" hidden>
+          <p class="eyebrow">DESIGN COMPLETE</p>
+          <h1 tabindex="-1" id="outputTitle">你的專屬花束</h1>
+          <p class="lead" id="outputReply">這是依照前面回答設計的花束。</p>
+          <div class="output-preview" id="outputPreview"></div>
+          <button class="action" id="regenerateButton" type="button">再生成一次</button>
+        </div>
+      </section>
+      <p class="notice" id="stepStatus" role="status"></p>
+      <nav class="card-actions" id="flowControls" aria-label="頁面導覽">
+        <button class="action" id="previousButton" type="button">← 修改送禮對象</button>
+        <div class="action-group">
+          <button class="action" id="skipPageButton" type="button">略過</button>
+          <button class="action primary" id="nextButton" type="button">下一步 →</button>
+        </div>
+      </nav>
+    </main>
   </div>
-</nav>
-<script>
-const STORAGE_KEY='bouquetDesign';
-const titles=['色系','朵數','花束風格','最後結果頁'];
-let flow={};
-try{flow=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'{}')}catch{flow={}}
-if(!flow.recipientDescription&&!flow.skipRecipient){window.location.replace('index.html')}
-const pages=[...document.querySelectorAll('.page')];
-const progressDashes=document.getElementById('progressDashes');
-const previousButton=document.getElementById('previousButton');
-const nextButton=document.getElementById('nextButton');
-const skipPageButton=document.getElementById('skipPageButton');
-const controls=document.querySelector('.controls');
-let currentPage=0;
-let toastTimer;
-let isLoading=false;
-let outputShown=false;
-
-function persist(){sessionStorage.setItem(STORAGE_KEY,JSON.stringify(flow))}
-function showNotice(message){const status=document.getElementById('stepStatus');status.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>status.textContent='',3500)}
-function updateSummary(){
-  document.getElementById('summaryProfile').textContent=flow.recipientDescription
-    ?'送給'+(flow.recipientType||'重要的人')+'：'+flow.recipientDescription
-    :flow.recipientType?'送給'+flow.recipientType+'（略過特徵描述）':'略過，未指定送禮對象';
-  document.getElementById('summaryColor').textContent=flow.color||'未選擇';
-  document.getElementById('summaryCount').textContent=flow.count?flow.count+' 朵':'未選擇';
-  document.getElementById('summaryStyle').textContent=flow.style||'未選擇';
-  document.getElementById('reviewLead').textContent=flow.skipRecipient
-    ?'已略過對象特徵描述。按下生成花束仍會呼叫 Gemini。'
-    :'確認下面的選擇，接著就會開始為你生成花束。';
-}
-function render(){
-  document.getElementById('stepStatus').textContent='';
-  pages.forEach((page,index)=>{const active=index===currentPage;page.hidden=!active;page.classList.toggle('active',active)});
-  const isResult=currentPage===3;
-  controls.hidden=isLoading;
-  previousButton.textContent=currentPage===0?'← 修改送禮對象':'← 上一步';
-  previousButton.hidden=false;
-  nextButton.hidden=isResult&&(isLoading||outputShown);
-  skipPageButton.hidden=isResult;
-  nextButton.textContent=isResult?'確認設計，生成花束':'下一步 →';
-  progressDashes.setAttribute('aria-label','第 '+(currentPage+2)+' 步，共 5 步');
-  progressDashes.querySelectorAll('span').forEach((dash,index)=>dash.classList.toggle('active',index<currentPage+2));
-  document.title=titles[currentPage]+'｜花束設計';
-  if(isResult)updateSummary();
-}
-document.querySelectorAll('[data-options]').forEach(group=>{
-  group.addEventListener('click',event=>{
-    const option=event.target.closest('.option');
-    if(!option)return;
-    group.querySelectorAll('.option').forEach(item=>item.classList.toggle('selected',item===option));
-    flow[group.dataset.options]=option.dataset.value;
-    persist();
-  });
-  const saved=flow[group.dataset.options];
-  if(saved){const option=[...group.querySelectorAll('.option')].find(item=>item.dataset.value===saved);if(option)option.classList.add('selected')}
-});
-previousButton.addEventListener('click',()=>{
-  if(currentPage===0){window.location.href='index.html';return}
-  currentPage-=1;render();
-});
-nextButton.addEventListener('click',()=>{
-  if(currentPage===3){generateBouquet();return}
-  const field=pages[currentPage].dataset.field;
-  if(field&&!flow[field]){showNotice('先選一個選項再繼續。');return}
-  currentPage+=1;render();
-});
-skipPageButton.addEventListener('click',()=>{
-  const field=pages[currentPage].dataset.field;
-  if(field){delete flow[field];persist()}
-  currentPage+=1;
-  render();
-});
-async function generateBouquet(){
-  if(isLoading)return;
-  if(location.protocol==='file:'){
-    const status=document.getElementById('resultStatus');
-    status.textContent='目前是直接開啟 HTML 檔，無法連到 Gemini。請先在專案資料夾執行 npm start，再用 http://localhost:3000 開啟網站。';
-    status.classList.add('error');
-    return;
-  }
-  isLoading=true;
-  outputShown=false;
-  document.getElementById('reviewState').hidden=true;
-  document.getElementById('outputState').hidden=true;
-  document.getElementById('loadingState').hidden=false;
-  render();
-  const recipientPrompt=flow.recipientDescription
-    ?'送花對象：'+(flow.recipientType||'未指定')+'。對象描述：'+flow.recipientDescription+'。請讓花束氛圍呼應對方的個性與喜好。'
-    :flow.recipientType
-      ?'送花對象：'+flow.recipientType+'。沒有其他特徵描述，請以花束選項進行設計。'
-      :'未指定送花對象，請以花束選項為主進行設計。';
-  const prompt='請根據以下花束條件，生成一張精緻、寫實、適合送禮的花束商品攝影圖。'+recipientPrompt+'色系：'+(flow.color||'未指定，請自由搭配')+'。花朵數量：'+(flow.count?'約'+flow.count+'朵':'未指定，請選擇合適數量')+'。花束風格：'+(flow.style||'未指定，請自由設計')+'。花朵清楚、構圖置中、自然柔和光線、簡潔背景。只呈現一束完整花束，不要加文字、水印或邊框。';
-  try{
-    const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'生成失敗，請稍後再試。');
-    if(!data.image)throw new Error(data.error||'Gemini 沒有回傳圖片。');
-    const image=document.createElement('img');
-    image.src='data:'+(data.mimeType||'image/png')+';base64,'+data.image;
-    image.alt='依照送禮對象喜好設計的花束';
-    document.getElementById('outputPreview').replaceChildren(image);
-    document.getElementById('outputReply').textContent=data.reply||'這是依照前面回答設計的花束。';
-    document.getElementById('loadingState').hidden=true;
-    document.getElementById('outputState').hidden=false;
-    outputShown=true;
-  }catch(error){
-    document.getElementById('loadingState').hidden=true;
-    document.getElementById('reviewState').hidden=false;
-    const status=document.getElementById('resultStatus');
-    status.textContent=error.message||'連線失敗，請確認伺服器與 Gemini API 設定。';
-    status.classList.add('error');
-  }finally{
-    isLoading=false;
-    render();
-  }
-}
-document.getElementById('regenerateButton').addEventListener('click',generateBouquet);
-render();
-</script>
+  <script src="floral-ui.js"></script>
+  <script src="bouquet-flow.js"></script>
 </body>
 </html>
