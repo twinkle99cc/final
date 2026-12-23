@@ -35,6 +35,9 @@ h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem);font-weight:600}
 .controls button{pointer-events:auto;width:150px;height:46px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:1px solid #cbd4c7;border-radius:999px;background:#fffdf8;color:#355844;cursor:pointer;font:.9rem system-ui,sans-serif}
 .controls button.primary{border-color:#355844;background:#355844;color:#fff}
 .controls button.primary:hover{background:#254433}
+.forward-actions{display:flex;gap:10px;pointer-events:auto}
+.controls button.skip-page{background:#fffdf8;color:#355844;border-color:#cbd4c7}
+.controls button.skip-page:hover{background:#f3f0e8}
 .controls button:disabled{opacity:.6;cursor:wait}
 .controls[hidden]{display:none}
 .secondary-action{padding:12px 18px;border:1px solid #cbd4c7;border-radius:999px;background:transparent;color:#355844;cursor:pointer;font: .9rem system-ui,sans-serif}
@@ -57,6 +60,8 @@ h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem);font-weight:600}
 .view[hidden]{display:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:620px){body{padding:18px 16px 82px}.card{padding:28px 22px}.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.option{padding:13px;min-height:88px}.count-options{grid-template-columns:repeat(3,minmax(0,1fr))}.count-options .option{min-height:76px}.controls{left:16px;right:16px;bottom:10px}.result-layout{grid-template-columns:1fr}.result-preview{min-height:210px}.summary{grid-template-columns:1fr}.profile-summary{grid-column:auto}}
+@media(max-width:620px){.controls button{width:auto;min-width:112px}.controls button.primary{min-width:128px}.controls button.skip-page{min-width:70px}.forward-actions{gap:8px}}
+@media(max-width:360px){.controls button{min-width:88px}.controls button.primary{min-width:116px}.controls button.skip-page{min-width:62px}.forward-actions{gap:6px}}
 </style>
 </head>
 <body>
@@ -101,7 +106,7 @@ h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem);font-weight:600}
 
     <section class="page" id="resultPage" hidden>
       <div class="view" id="reviewState">
-        <div class="step">04 / 04</div><h1>確認你的花束設計</h1><p class="lead">確認下面的選擇，接著就會開始為你生成花束。</p>
+        <div class="step">04 / 04</div><h1>確認你的花束設計</h1><p class="lead" id="reviewLead">確認下面的選擇，接著就會開始為你生成花束。</p>
         <div class="summary">
           <div class="summary-item"><small>送禮對象</small><strong class="profile-summary" id="summaryProfile"></strong></div>
           <div class="summary-item"><small>色系</small><strong id="summaryColor"></strong></div>
@@ -127,18 +132,22 @@ h1{margin:16px 0;font-size:clamp(2rem,6vw,3rem);font-weight:600}
 </div>
 <nav class="controls" aria-label="頁面導覽">
   <button id="previousButton">← 上一步</button>
-  <button class="primary" id="nextButton">下一步 →</button>
+  <div class="forward-actions">
+    <button class="skip-page" id="skipPageButton" type="button">略過</button>
+    <button class="primary" id="nextButton">下一步 →</button>
+  </div>
 </nav>
 <script>
 const STORAGE_KEY='bouquetDesign';
 const titles=['色系','朵數','花束風格','最後結果頁'];
 let flow={};
 try{flow=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'{}')}catch{flow={}}
-if(!flow.recipientDescription){window.location.replace('index.html')}
+if(!flow.recipientDescription&&!flow.skipRecipient){window.location.replace('index.html')}
 const pages=[...document.querySelectorAll('.page')];
 const progressDashes=document.getElementById('progressDashes');
 const previousButton=document.getElementById('previousButton');
 const nextButton=document.getElementById('nextButton');
+const skipPageButton=document.getElementById('skipPageButton');
 const controls=document.querySelector('.controls');
 let currentPage=0;
 let toastTimer;
@@ -148,10 +157,15 @@ let outputShown=false;
 function persist(){sessionStorage.setItem(STORAGE_KEY,JSON.stringify(flow))}
 function showNotice(message){const status=document.getElementById('stepStatus');status.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>status.textContent='',3500)}
 function updateSummary(){
-  document.getElementById('summaryProfile').textContent=flow.recipientDescription||'';
-  document.getElementById('summaryColor').textContent=flow.color||'';
-  document.getElementById('summaryCount').textContent=flow.count?flow.count+' 朵':'';
-  document.getElementById('summaryStyle').textContent=flow.style||'';
+  document.getElementById('summaryProfile').textContent=flow.recipientDescription
+    ?'送給'+(flow.recipientType||'重要的人')+'：'+flow.recipientDescription
+    :flow.recipientType?'送給'+flow.recipientType+'（略過特徵描述）':'略過，未指定送禮對象';
+  document.getElementById('summaryColor').textContent=flow.color||'未選擇';
+  document.getElementById('summaryCount').textContent=flow.count?flow.count+' 朵':'未選擇';
+  document.getElementById('summaryStyle').textContent=flow.style||'未選擇';
+  document.getElementById('reviewLead').textContent=flow.skipRecipient
+    ?'已略過對象特徵描述。按下生成花束仍會呼叫 Gemini。'
+    :'確認下面的選擇，接著就會開始為你生成花束。';
 }
 function render(){
   document.getElementById('stepStatus').textContent='';
@@ -161,6 +175,7 @@ function render(){
   previousButton.textContent=currentPage===0?'← 修改送禮對象':'← 上一步';
   previousButton.hidden=false;
   nextButton.hidden=isResult&&(isLoading||outputShown);
+  skipPageButton.hidden=isResult;
   nextButton.textContent=isResult?'確認設計，生成花束':'下一步 →';
   progressDashes.setAttribute('aria-label','第 '+(currentPage+2)+' 步，共 5 步');
   progressDashes.querySelectorAll('span').forEach((dash,index)=>dash.classList.toggle('active',index<currentPage+2));
@@ -188,6 +203,12 @@ nextButton.addEventListener('click',()=>{
   if(field&&!flow[field]){showNotice('先選一個選項再繼續。');return}
   currentPage+=1;render();
 });
+skipPageButton.addEventListener('click',()=>{
+  const field=pages[currentPage].dataset.field;
+  if(field){delete flow[field];persist()}
+  currentPage+=1;
+  render();
+});
 async function generateBouquet(){
   if(isLoading)return;
   if(location.protocol==='file:'){
@@ -202,7 +223,12 @@ async function generateBouquet(){
   document.getElementById('outputState').hidden=true;
   document.getElementById('loadingState').hidden=false;
   render();
-  const prompt='請根據以下送禮對象與花束條件，生成一張精緻、寫實、適合送禮的花束商品攝影圖。送禮對象描述：'+flow.recipientDescription+'。色系：'+flow.color+'。花朵數量：約'+flow.count+'朵。花束風格：'+flow.style+'。請讓花束氛圍呼應對方的個性與喜好，花朵清楚、構圖置中、自然柔和光線、簡潔背景。只呈現一束完整花束，不要加文字、水印或邊框。';
+  const recipientPrompt=flow.recipientDescription
+    ?'送花對象：'+(flow.recipientType||'未指定')+'。對象描述：'+flow.recipientDescription+'。請讓花束氛圍呼應對方的個性與喜好。'
+    :flow.recipientType
+      ?'送花對象：'+flow.recipientType+'。沒有其他特徵描述，請以花束選項進行設計。'
+      :'未指定送花對象，請以花束選項為主進行設計。';
+  const prompt='請根據以下花束條件，生成一張精緻、寫實、適合送禮的花束商品攝影圖。'+recipientPrompt+'色系：'+(flow.color||'未指定，請自由搭配')+'。花朵數量：'+(flow.count?'約'+flow.count+'朵':'未指定，請選擇合適數量')+'。花束風格：'+(flow.style||'未指定，請自由設計')+'。花朵清楚、構圖置中、自然柔和光線、簡潔背景。只呈現一束完整花束，不要加文字、水印或邊框。';
   try{
     const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
     const data=await response.json();

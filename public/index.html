@@ -13,58 +13,117 @@ body{min-height:100vh;background:#f6f1e8;color:#344b3a;display:grid;place-items:
 .progress-dashes span{flex:1;height:4px;border-radius:999px;background:#e5e9e2}
 .progress-dashes span.active{background:#355844}
 .chat-container{width:100%;height:min(445px,calc(100vh - 140px));min-height:350px;background:#fffdf8;border-radius:20px;box-shadow:0 12px 40px rgba(49,65,47,.1);display:flex;flex-direction:column;overflow:hidden}
-.chat-header{padding:18px 24px;background:#fffdf8;color:#344b3a;font-size:1.2rem;font-weight:bold;border-bottom:1px solid #e5e9e2}
+.chat-header{min-height:62px;padding:14px 24px;background:#fffdf8;color:#344b3a;font-size:1.15rem;font-weight:bold;border-bottom:1px solid #e5e9e2;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.change-recipient{padding:8px 12px;border:1px solid #cbd4c7;background:#fffdf8;color:#355844;font-size:.78rem;font-weight:500;white-space:nowrap}
+.change-recipient:hover{background:#f3f0e8}
+.recipient-options{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.recipient-option{aspect-ratio:1;min-width:0;border:1px solid #d7ded2;border-radius:50%;background:#fffdf8;color:#344b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.85rem;font-weight:500;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.recipient-option:hover{transform:translateY(-3px);border-color:#bd786f;background:#faf7f0}
+.recipient-option.selected{border:2px solid #355844;background:#edf2e9;box-shadow:0 0 0 4px rgba(53,88,68,.1)}
+.recipient-icon{font-size:1.5rem;line-height:1}
+.recipient-question{width:min(560px,94%);max-width:94%}
+.recipient-options[hidden],.chat-messages[hidden],.chat-input-area[hidden],.status[hidden]{display:none}
 .chat-messages{flex:1;padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
 .message{max-width:82%;padding:14px 18px;border-radius:14px;line-height:1.6;font-size:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .user-message{align-self:flex-end;background:#355844;color:#fff;border-bottom-right-radius:4px}
 .ai-message{align-self:flex-start;background:#f3f0e8;color:#344b3a;border-bottom-left-radius:4px}
 .chat-input-area{display:flex;gap:12px;padding:16px 24px;border-top:1px solid #e5e9e2;background:#fffdf8}
+.input-actions{display:grid;align-content:center;gap:8px}
 textarea{flex:1;min-width:0;height:70px;padding:14px;border:1px solid #cbd4c7;border-radius:14px;font-size:1rem;resize:vertical;outline:none}
 textarea:focus{border-color:#355844}
 button{border:0;border-radius:999px;background:#355844;color:white;cursor:pointer;font:600 .9rem system-ui,sans-serif}
 button:hover{background:#254433}
 button:disabled{opacity:.65;cursor:wait}
 #saveButton{padding:0 22px}
+#skipButton{padding:10px 14px;border:1px solid #cbd4c7;background:#fffdf8;color:#355844;font-weight:500;white-space:nowrap}
+#skipButton:hover{background:#f3f0e8}
 .nav-button{position:fixed;bottom:20px;z-index:5;width:150px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:999px;font:.9rem system-ui,sans-serif;text-decoration:none}
+.nav-button[hidden]{display:none}
 .back-home{left:20px;border:1px solid #cbd4c7;background:#fffdf8;color:#355844}
 .back-home:hover{background:#f3f0e8}
 .next-step{right:20px;background:#355844;color:white;box-shadow:0 8px 20px rgba(34,70,48,.2)}
 .next-step:hover{background:#254433}
 .status{min-height:22px;padding:0 24px 8px;color:#a4423c;font:.84rem system-ui,sans-serif}
-@media(max-width:520px){body{padding:16px}.chat-wrap{width:100%}.chat-container{height:min(500px,calc(100vh - 140px));min-height:360px}.progress-dashes{gap:7px}.chat-header{padding:15px 18px}.chat-messages{padding:16px}.chat-input-area{padding:12px;gap:8px;align-items:stretch}textarea{height:76px;padding:12px}#saveButton{padding:0 14px}.status{padding:0 16px 8px}.nav-button{bottom:10px}.back-home{left:16px}.next-step{right:16px}}
+@media(max-width:520px){body{padding:16px}.chat-wrap{width:100%}.chat-container{height:min(500px,calc(100vh - 140px));min-height:360px}.progress-dashes{gap:7px}.chat-header{padding:12px 16px;font-size:1rem}.chat-messages{padding:16px;gap:12px}.recipient-options{gap:7px}.recipient-option{font-size:.72rem}.recipient-icon{font-size:1.25rem}.chat-input-area{padding:12px;gap:8px;align-items:stretch}textarea{height:76px;padding:12px}#saveButton{padding:0 14px}.status{padding:0 16px 8px}.nav-button{bottom:10px}.back-home{left:16px}.next-step{right:16px}}
 </style>
 </head>
 <body>
 <main class="chat-wrap">
   <div class="progress-dashes" aria-label="第 1 步，共 5 步"><span class="active"></span><span></span><span></span><span></span><span></span></div>
   <section class="chat-container">
-    <div class="chat-header">先告訴我，這束花要送給誰？</div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="message ai-message">分享對方的個性、興趣、喜歡的事物，或你想傳達的心意。我會把這些線索帶進最後的花束設計。</div>
-    </div>
-    <div class="status" id="status" aria-live="polite"></div>
-    <div class="chat-input-area">
+    <div class="chat-header"><span id="chatHeaderText">這束花想送給誰？</span><button class="change-recipient" id="changeRecipientButton" type="button" hidden>更改對象</button></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <template id="recipientQuestionTemplate">
+      <div class="message ai-message recipient-question">
+        <span>這束花想送給誰？</span>
+        <div class="recipient-options" aria-label="選擇送花對象">
+          <button class="recipient-option" type="button" data-value="戀人" aria-pressed="false"><span class="recipient-icon" aria-hidden="true">♡</span><span>戀人</span></button>
+          <button class="recipient-option" type="button" data-value="朋友" aria-pressed="false"><span class="recipient-icon" aria-hidden="true">✿</span><span>朋友</span></button>
+          <button class="recipient-option" type="button" data-value="家人" aria-pressed="false"><span class="recipient-icon" aria-hidden="true">⌂</span><span>家人</span></button>
+          <button class="recipient-option" type="button" data-value="師長" aria-pressed="false"><span class="recipient-icon" aria-hidden="true">✧</span><span>師長</span></button>
+        </div>
+      </div>
+    </template>
+    <div class="status" id="status" aria-live="polite" hidden></div>
+    <div class="chat-input-area" id="chatInputArea" hidden>
       <textarea id="recipientInput" placeholder="例如：她喜歡海邊散步、個性安靜，最喜歡奶油白和小雛菊……"></textarea>
-      <button id="saveButton">記下來</button>
+      <div class="input-actions">
+        <button id="saveButton">記下來</button>
+        <button id="skipButton" type="button">略過填寫</button>
+      </div>
     </div>
   </section>
 </main>
 <a class="nav-button back-home" href="entrance.html">← 返回店門口</a>
-<button class="nav-button next-step" id="nextButton">下一步 →</button>
+<button class="nav-button next-step" id="nextButton" hidden>下一步 →</button>
 <script>
 const STORAGE_KEY='bouquetDesign';
 const chatMessages=document.getElementById('chatMessages');
 const recipientInput=document.getElementById('recipientInput');
 const statusText=document.getElementById('status');
+const chatInputArea=document.getElementById('chatInputArea');
+const nextButton=document.getElementById('nextButton');
+const changeRecipientButton=document.getElementById('changeRecipientButton');
 function readFlow(){try{return JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'{}')}catch{return {}}}
 function saveFlow(flow){sessionStorage.setItem(STORAGE_KEY,JSON.stringify(flow))}
 function appendMessage(text,isUser){const div=document.createElement('div');div.className='message '+(isUser?'user-message':'ai-message');div.textContent=text;chatMessages.appendChild(div);chatMessages.scrollTop=chatMessages.scrollHeight;return div}
-function saveAnswer(){const answer=recipientInput.value.trim();if(!answer)return false;const flow=readFlow();flow.recipientDescription=[flow.recipientDescription,answer].filter(Boolean).join('\n');saveFlow(flow);appendMessage(answer,true);appendMessage('收到，我記下來了。還可以繼續補充，或按「下一步」開始挑選花束。',false);recipientInput.value='';statusText.textContent='';return true}
-const savedDescription=readFlow().recipientDescription;
-if(savedDescription){appendMessage('目前記錄：\n'+savedDescription,true)}
-document.getElementById('saveButton').addEventListener('click',()=>{if(!saveAnswer())statusText.textContent='先輸入一些對方的個性、興趣或喜好。'});
+function showRecipientQuestion(){
+  chatMessages.replaceChildren(document.getElementById('recipientQuestionTemplate').content.cloneNode(true));
+  chatInputArea.hidden=true;statusText.hidden=true;nextButton.hidden=true;changeRecipientButton.hidden=true;
+  document.getElementById('chatHeaderText').textContent='這束花想送給誰？';
+}
+function showConversation(flow){
+  chatMessages.replaceChildren();
+  appendMessage('這束花想送給誰？',false);
+  appendMessage(flow.recipientType,true);
+  appendMessage('分享對方的個性、興趣、喜歡的事物，或你想傳達的心意。我會把這些線索帶進最後的花束設計。',false);
+  if(flow.recipientDescription)appendMessage('目前記錄：\n'+flow.recipientDescription,true);
+  chatInputArea.hidden=false;
+  statusText.hidden=true;
+  nextButton.hidden=false;
+  changeRecipientButton.hidden=false;
+  document.getElementById('chatHeaderText').textContent='這束花想送給誰？';
+}
+function saveAnswer(){const answer=recipientInput.value.trim();if(!answer)return false;const flow=readFlow();flow.recipientDescription=[flow.recipientDescription,answer].filter(Boolean).join('\n');flow.skipRecipient=false;saveFlow(flow);appendMessage(answer,true);appendMessage('收到，我記下來了。還可以繼續補充，或按「下一步」開始挑選花束。',false);recipientInput.value='';statusText.textContent='';statusText.hidden=true;return true}
+const savedFlow=readFlow();
+if(savedFlow.recipientType==='寵物'){
+  delete savedFlow.recipientType;
+  savedFlow.recipientDescription='';
+  savedFlow.skipRecipient=false;
+  saveFlow(savedFlow);
+}
+function chooseRecipient(type){
+  const flow=readFlow();
+  if(flow.recipientType&&flow.recipientType!==type)flow.recipientDescription='';
+  flow.recipientType=type;flow.skipRecipient=false;saveFlow(flow);showConversation(flow);
+}
+chatMessages.addEventListener('click',event=>{const option=event.target.closest('.recipient-option');if(option)chooseRecipient(option.dataset.value)});
+changeRecipientButton.addEventListener('click',()=>showRecipientQuestion());
+if(savedFlow.recipientType)showConversation(savedFlow);else showRecipientQuestion();
+document.getElementById('saveButton').addEventListener('click',()=>{if(!saveAnswer()){statusText.textContent='先輸入一些對方的個性、興趣或喜好。';statusText.hidden=false}});
 recipientInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();saveAnswer()}});
-document.getElementById('nextButton').addEventListener('click',()=>{if(recipientInput.value.trim())saveAnswer();if(!readFlow().recipientDescription){statusText.textContent='先輸入並記下送禮對象的描述，再繼續。';return}window.location.href='pages.html'});
+document.getElementById('skipButton').addEventListener('click',()=>{const flow=readFlow();flow.recipientDescription='';flow.skipRecipient=true;saveFlow(flow);recipientInput.value='';window.location.href='pages.html'});
+nextButton.addEventListener('click',()=>{if(recipientInput.value.trim())saveAnswer();const flow=readFlow();if(!flow.recipientDescription){statusText.textContent='先記下描述，或按「略過填寫」繼續。';statusText.hidden=false;return}window.location.href='pages.html'});
 </script>
 </body>
 </html>

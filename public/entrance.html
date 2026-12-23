@@ -1,96 +1,120 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
-    <title>花束 首頁</title>
-    <style>
-        *{box-sizing:border-box}
-        body{margin:0;
-            min-height:100vh;
-            display:grid;
-            place-items:center;
-            background:#f6f1e8;
-            color:#344b3a;
-            font-family:system-ui,sans-serif;text-align:center
-        }
-        main{
-            width:min(560px,calc(100% - 32px));
-            padding:44px 24px;
-            border-radius:20px;
-            background:#fffdf8;
-            box-shadow:0 12px 40px rgba(49,65,47,.1)
-        }
-        .door{
-            display:block;
-            margin:0 auto 26px;
-            width:145px;
-            height:195px;
-            position:relative;
-            perspective:800px;
-            border:8px solid #e9ddc8;
-            border-radius:78px 78px 4px 4px;
-            background:radial-gradient(ellipse at 50% 65%,#fae8cc 0%,#dfc8a6 72%,#bda989 100%);
-            box-shadow:0 12px 24px rgba(49,65,47,.15);
-            cursor:pointer;
-            text-decoration:none;
-            color:#f6f1e8
-        }
-        .door-leaf{
-            position:absolute;
-            inset:0;
-            display:grid;
-            place-items:center;
-            transform-origin:left center;
-            border:1px solid #63745a;
-            border-radius:68px 68px 2px 2px;
-            background:linear-gradient(115deg,#456b50,#355844 62%,#2d4b39);
-            color:#f6f1e8;
-            font-size:3rem;
-            box-shadow:inset 7px 0 12px rgba(255,255,255,.12),inset -8px 0 14px rgba(0,0,0,.12);
-            transition:transform .75s cubic-bezier(.2,.75,.25,1),box-shadow .75s
-        }
-        .door-leaf:before{
-            content:"";
-            position:absolute;
-            inset:14px 11px 12px;
-            border:1px solid rgba(240,220,181,.48);
-            border-radius:58px 58px 2px 2px
-        }
-        .door-knob{
-            position:absolute;
-            z-index:1;
-            right:10px;
-            top:57%;
-            width:9px;
-            height:9px;
-            border-radius:50%;
-            background:#e2c27d;
-            box-shadow:0 0 0 3px rgba(226,194,125,.2)
-        }
-        .door:hover .door-leaf{
-            transform:rotateY(-62deg);
-            box-shadow:inset 7px 0 12px rgba(255,255,255,.12),inset -8px 0 14px rgba(0,0,0,.12),8px 8px 18px rgba(25,42,29,.22)
-        }
-        .door:focus-visible{outline:3px solid #bd786f;outline-offset:5px}
-        @media(prefers-reduced-motion:reduce){.door-leaf{transition:none}}
-        h1{
-            margin:0 0 12px;
-            font-size:2rem
-        }
-        p{
-            margin:0 0 26px;
-            color:#718074
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f1e8">
+  <link rel="icon" type="image/png" href="bouquet-favicon.png?v=2">
+  <title>Maison Fleur｜花店</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:light;--green:#254936}
+    body{margin:0;width:100%;height:100vh;height:100svh;padding:clamp(12px,3vw,36px);overflow:hidden;background:#f6f1e8;display:grid;place-items:center}
+    .shop-shell{width:min(1120px,100%);height:100%;min-height:0;padding:clamp(18px,4vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;transform-origin:center center;transition:transform .4s cubic-bezier(.2,.75,.25,1),opacity .2s ease-out .1s;will-change:transform,opacity}
+    .storefront-wrap{width:min(1000px,100%,100svh);margin:0}
+    body.entering .shop-shell{transform:scale(3);opacity:0;pointer-events:none}
+    .storefront{display:block;width:100%;height:auto}
+    .enter-caption{margin:0;color:var(--green);font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(.9rem,1.8vw,1.05rem);letter-spacing:.2em;text-align:center}
+    .store-sign{fill:#203e2e}.sign-inset{fill:none;stroke:#d5c9a9;stroke-width:2;opacity:.8}
+    .sign-title{fill:#f5f0dd;font-family:Georgia,"Times New Roman",serif;font-size:38px;letter-spacing:8px}
+    .sign-subtitle{fill:#d6cfb8;font-family:Georgia,"Times New Roman",serif;font-size:13px;letter-spacing:6px}
+    .shop-frame{fill:#e8e3d4;stroke:#d2ccbb;stroke-width:3}.dark-frame{fill:#254936}.glass{fill:#dce7dc}.pane{stroke:#254936;stroke-width:9}
+    .door-frame{fill:#173a2b;stroke:#c8c2af;stroke-width:3}.door-glass{fill:#cddfd3}.door-detail{fill:none;stroke:#aebca9;stroke-width:3}.doorknob{fill:#d7b963}
+    .doorway-depth{fill:#14291f}.interior-wall{fill:#d8ccb1}.interior-side-left{fill:#294737}.interior-side-right{fill:#203a2b}.interior-ceiling{fill:#172d21}.interior-depth-bottom{fill:#192f23}
+    .awning-base{fill:#254936}.awning-stripe{fill:#f1ead7}.awning-edge{fill:#183b2b}
+    .flower-stem{fill:none;stroke:#637c59;stroke-width:5;stroke-linecap:round}.leaf{fill:#718867}.pot{fill:#d7c7a9;stroke:#b8a88a;stroke-width:2}.petal-pink{fill:#bf8996}.petal-light{fill:#e8d7c0}.petal-center{fill:#d6b66f}
+    .door-link{cursor:pointer;outline:none}.door-leaf{transform-box:fill-box;transform-origin:left center;transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .7s}
+    .door-link:hover .door-leaf,.door-link:focus-visible .door-leaf,body.entering .door-leaf{transform:perspective(800px) rotateY(-62deg);filter:brightness(1.12)}
+    .door-link:focus-visible{outline:3px solid #b87972;outline-offset:7px}
+    @media(max-width:620px){body{padding:10px}.shop-shell{padding:14px;gap:2px}.storefront-wrap{width:min(100%,90svh)}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
 </head>
-    <body>
-        <main>
-            <a class="door" href="index.html" aria-label="點擊門進入花束設計"><div class="door-leaf">✿<span class="door-knob"></span></div></a>
-            <h1>花束設計</h1>
-            <p>準備好開始了嗎？點擊門進入。</p>
-        </main>
-    </body>
-</html>
+<body>
+  <main class="shop-shell">
+    <div class="storefront-wrap">
+      <svg class="storefront" viewBox="0 0 1000 570" role="img" aria-label="Maison Fleur 花店店面" aria-describedby="store-description">
+        <desc id="store-description">深綠色店招與條紋遮雨棚下，兩側櫥窗擺著花束，中間是一扇可以點擊進入的店門。</desc>
+        <defs>
+          <g id="potted-flower">
+            <path class="flower-stem" d="M0 0v-62m0 35-16-11m16 2 16-14"/>
+            <path class="leaf" d="M-1-36q-20-17-24-4 8 13 24 9m3-10q13-18 25-11-2 14-24 17"/>
+            <circle class="petal-light" cx="0" cy="-69" r="11"/><circle class="petal-pink" cx="-10" cy="-62" r="10"/><circle class="petal-pink" cx="10" cy="-62" r="10"/><circle class="petal-light" cx="-7" cy="-76" r="9"/><circle class="petal-light" cx="7" cy="-76" r="9"/><circle class="petal-center" cy="-67" r="5"/>
+            <path class="pot" d="M-24 0h48l-7 35H-17z"/>
+          </g>
+          <g id="small-flower">
+            <path class="flower-stem" d="M0 0v-48m0 24-11-8m11 0 11-9"/>
+            <path class="leaf" d="M-1-23q-14-13-21-4 7 10 21 8m2-7q12-14 21-7-2 11-21 14"/>
+            <circle class="petal-pink" cy="-56" r="9"/><circle class="petal-light" cx="-8" cy="-50" r="8"/><circle class="petal-light" cx="8" cy="-50" r="8"/><circle class="petal-pink" cx="-6" cy="-62" r="7"/><circle class="petal-pink" cx="6" cy="-62" r="7"/><circle class="petal-center" cy="-55" r="4"/>
+            <path class="pot" d="M-19 0h38l-6 28h-26z"/>
+          </g>
+        </defs>
+        <rect class="store-sign" x="58" y="22" width="884" height="105" rx="3"/>
+        <rect class="sign-inset" x="71" y="34" width="858" height="81"/>
+        <text class="sign-title" x="500" y="82" text-anchor="middle">MAISON FLEUR</text>
+        <text class="sign-subtitle" x="500" y="107" text-anchor="middle">ATELIER FLORAL</text>
+        <rect class="awning-base" x="52" y="130" width="896" height="83"/>
+        <path class="awning-stripe" d="M86 130h48v81H86zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48zm96 0h48v81h-48z"/>
+        <path class="awning-edge" d="M52 211h896l-20 18H72z"/>
+        <rect class="shop-frame" x="86" y="229" width="828" height="277"/>
+        <rect class="dark-frame" x="106" y="246" width="305" height="219"/>
+        <rect class="glass" x="117" y="257" width="283" height="197"/>
+        <path class="pane" d="M258 257v197m-141-91h283"/>
+        <rect class="dark-frame" x="589" y="246" width="305" height="219"/>
+        <rect class="glass" x="600" y="257" width="283" height="197"/>
+        <path class="pane" d="M741 257v197m-141-91h283"/>
+        <use href="#potted-flower" x="153" y="417"/><use href="#small-flower" x="214" y="424"/><use href="#potted-flower" x="291" y="418"/><use href="#small-flower" x="359" y="425"/>
+        <use href="#small-flower" x="639" y="425"/><use href="#potted-flower" x="704" y="417"/><use href="#small-flower" x="781" y="425"/><use href="#potted-flower" x="846" y="417"/>
+        <rect class="door-frame" x="423" y="229" width="154" height="277"/>
+        <g aria-hidden="true">
+          <rect class="doorway-depth" x="433" y="239" width="134" height="257"/>
+          <path class="interior-side-left" d="M433 239h24l4 20v185l-28 52z"/>
+          <path class="interior-side-right" d="M567 239h-24l-4 20v185l28 52z"/>
+          <path class="interior-ceiling" d="M433 239h134l-28 20h-78z"/>
+          <rect class="interior-wall" x="461" y="259" width="78" height="185"/>
+          <path class="interior-depth-bottom" d="M433 496l28-52h78l28 52z"/>
+        </g>
+        <a class="door-link" href="index.html" aria-label="點擊店門進入花束設計">
+          <g class="door-leaf">
+            <rect x="433" y="239" width="134" height="257" fill="#254936"/>
+            <rect class="door-glass" x="447" y="253" width="106" height="122"/>
+            <path class="door-detail" d="M500 253v122m-53-20h106"/>
+            <rect class="door-detail" x="447" y="395" width="106" height="79"/>
+            <circle class="doorknob" cx="545" cy="388" r="7"/>
+            <rect x="474" y="304" width="52" height="23" rx="2" fill="#f5f0dd" stroke="#c9bea1" stroke-width="2"/>
+            <text x="500" y="320" text-anchor="middle" fill="#354c3c" font-family="Georgia,serif" font-size="12" letter-spacing="2">OPEN</text>
+          </g>
+          <rect x="433" y="239" width="134" height="257" fill="#ffffff" opacity="0" pointer-events="all"/>
+        </a>
+        <path d="M69 507h862v19H69z" fill="#c9c4b4"/>
+        <path d="M40 526h920v15H40z" fill="#e4dfd1" stroke="#c9c4b4" stroke-width="2"/>
+        <path d="M40 541h920v11H40z" fill="#d6d1c4"/>
+      </svg>
+    </div>
+    <p class="enter-caption">準備好了嗎?推門進入-></p>
+  </main>
+  <script>
+    const doorLink = document.querySelector('.door-link');
+    let isEntering = false;
 
+    doorLink.addEventListener('click', (event) => {
+      if (isEntering) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      isEntering = true;
+      const destination = doorLink.getAttribute('href');
+      document.body.classList.add('entering');
+      const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400;
+      window.setTimeout(() => window.location.assign(destination), delay);
+    });
+
+    window.addEventListener('pageshow', () => {
+      isEntering = false;
+      document.body.classList.remove('entering');
+    });
+  </script>
+</body>
+</html>
