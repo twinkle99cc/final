@@ -8,11 +8,11 @@
   <title>Maison Fleur｜花店</title>
   <style>
     *{box-sizing:border-box}
-    :root{color-scheme:light;--green:#254936}
+    :root{color-scheme:light;--green:#254936;--entry-duration:1550ms;--entry-fade-delay:300ms}
     body{margin:0;width:100%;height:100vh;height:100svh;padding:clamp(12px,3vw,36px);overflow:hidden;background:#f6f1e8;display:grid;place-items:center}
-    .shop-shell{width:min(1120px,100%);height:100%;min-height:0;padding:clamp(18px,4vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;transform-origin:center center;transition:transform .4s cubic-bezier(.2,.75,.25,1),opacity .2s ease-out .1s;will-change:transform,opacity}
+    .shop-shell{width:min(1120px,100%);height:100%;min-height:0;padding:clamp(18px,4vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;transform-origin:50% 63%}
     .storefront-wrap{width:min(1000px,100%,100svh);margin:0}
-    body.entering .shop-shell{transform:scale(3);opacity:0;pointer-events:none}
+    body.entering .shop-shell{transform:scale(1.035);opacity:0;pointer-events:none;transition:transform var(--entry-duration) cubic-bezier(.25,.5,.35,1),opacity calc(var(--entry-duration) - var(--entry-fade-delay)) ease-in-out var(--entry-fade-delay)}
     .storefront{display:block;width:100%;height:auto}
     .enter-caption{margin:0;color:var(--green);font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(.9rem,1.8vw,1.05rem);letter-spacing:.2em;text-align:center}
     .store-sign{fill:#203e2e}.sign-inset{fill:none;stroke:#d5c9a9;stroke-width:2;opacity:.8}
@@ -95,7 +95,9 @@
   </main>
   <script>
     const doorLink = document.querySelector('.door-link');
+    const shopShell = document.querySelector('.shop-shell');
     let isEntering = false;
+    let navigationTimer;
 
     doorLink.addEventListener('click', (event) => {
       if (isEntering) {
@@ -106,12 +108,28 @@
       event.preventDefault();
       isEntering = true;
       const destination = doorLink.getAttribute('href');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.location.assign(destination);
+        return;
+      }
+
+      const navigate = () => {
+        window.clearTimeout(navigationTimer);
+        shopShell.removeEventListener('transitionend', onFadeEnd);
+        window.location.assign(destination);
+      };
+      const onFadeEnd = (transition) => {
+        if (transition.target === shopShell && transition.propertyName === 'opacity') navigate();
+      };
+      shopShell.addEventListener('transitionend', onFadeEnd);
+      // Keep navigation working if the browser interrupts the transition.
+      const entryDuration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entry-duration'));
+      navigationTimer = window.setTimeout(navigate, entryDuration + 200);
       document.body.classList.add('entering');
-      const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400;
-      window.setTimeout(() => window.location.assign(destination), delay);
     });
 
     window.addEventListener('pageshow', () => {
+      window.clearTimeout(navigationTimer);
       isEntering = false;
       document.body.classList.remove('entering');
     });
