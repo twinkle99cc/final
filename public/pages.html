@@ -9,6 +9,7 @@
 </head>
 <body>
   <div class="studio">
+    <div class="studio-content">
     <header class="studio-brand" aria-label="Maison Fleur 花藝設計工作室">
       <span class="brand-mark" data-illustration="mark"></span>
       <div><span class="brand-name">MAISON FLEUR</span><span class="brand-caption">花藝設計工作室</span></div>
@@ -17,32 +18,49 @@
     <main class="studio-card">
       <section class="page active" data-field="color" aria-labelledby="colorTitle">
         <div class="card-heading">
-          <p class="eyebrow">STEP 02 / 05</p>
+          <p class="eyebrow">STEP 02 / 06</p>
           <h1 id="colorTitle" tabindex="-1">先選一個色系</h1>
           <p class="lead">挑選最接近你想傳達心意的色彩氛圍。</p>
         </div>
         <div class="choice-grid tile-grid" data-options="color" role="group" aria-label="選擇色系"></div>
       </section>
-      <section class="page" data-field="count" aria-labelledby="countTitle" hidden>
-        <div class="card-heading">
-          <p class="eyebrow">STEP 03 / 05</p>
-          <h1 id="countTitle" tabindex="-1">想送幾朵花？</h1>
-          <p class="lead">選一個你喜歡的數字，花束會依照數量呈現。</p>
-        </div>
-        <div class="choice-grid tile-grid" data-options="count" role="group" aria-label="選擇朵數"></div>
-      </section>
       <section class="page" data-field="style" aria-labelledby="styleTitle" hidden>
         <div class="card-heading">
-          <p class="eyebrow">STEP 04 / 05</p>
-          <h1 id="styleTitle" tabindex="-1">選擇花束風格</h1>
-          <p class="lead">挑一種主花或花材風格，替這份心意定下樣子。</p>
+          <p class="eyebrow">STEP 03 / 06</p>
+          <h1 id="styleTitle" tabindex="-1">選擇花材與朵數</h1>
+          <p class="lead">先選擇主要花朵，再決定想送幾朵。</p>
         </div>
-        <div class="choice-grid tile-grid" data-options="style" role="group" aria-label="選擇花束風格"></div>
+        <h2 class="design-label">主要花朵</h2>
+        <div class="choice-grid tile-grid flower-grid" data-options="style" role="group" aria-label="選擇主要花朵"></div>
+        <button class="ai-florist" id="aiFlorist" type="button" aria-pressed="false">
+          <span class="bouquet-icon" aria-hidden="true">
+            <img src="flowers/3.png" alt="">
+            <img src="flowers/0.png" alt="">
+            <img src="flowers/11.png" alt="">
+            <svg viewBox="0 0 48 48" width="48" height="48">
+              <path d="M13 27 24 34 35 27 28 43H20Z" fill="#e6d3b2" stroke="#bba788" stroke-width=".8"/>
+              <path d="m19 36 5 2 5-2-2 4-3-2-3 2Z" fill="#bd827c"/>
+            </svg>
+          </span>
+          <span><strong>交給 AI 花藝師搭配</strong><small>由 AI 自由挑選花材與搭配，不限選單花種。</small></span>
+        </button>
+        <div class="mixed-picker" id="mixedPicker" hidden>
+          <p id="mixedHint" aria-live="polite">請選擇 2～3 種花材。已選擇 0 種花材</p>
+        </div>
+        <div class="quantity-heading">
+          <h2 class="design-label">花朵數量</h2>
+          <div class="quantity-controls">
+            <button class="quantity-adjust" id="minusFlower" type="button" aria-label="減少一朵">−</button>
+            <output id="flowerCount" aria-live="polite">12 朵</output>
+            <button class="quantity-adjust" id="plusFlower" type="button" aria-label="增加一朵">＋</button>
+          </div>
+        </div>
+        <div class="quantity-grid" data-options="count" role="group" aria-label="選擇朵數"></div>
       </section>
       <section class="page" id="resultPage" aria-labelledby="reviewTitle" hidden>
         <div id="reviewState">
           <div class="card-heading">
-            <p class="eyebrow">STEP 05 / 05</p>
+            <p class="eyebrow">STEP 04 / 06</p>
             <h1 id="reviewTitle" tabindex="-1">確認你的花束設計</h1>
             <p class="lead">確認這些選擇後，就可以開始生成花束。</p>
           </div>
@@ -50,7 +68,7 @@
             <div class="summary-item wide"><small>送禮對象</small><strong id="summaryProfile"></strong></div>
             <div class="summary-item"><small>色系</small><strong id="summaryColor"></strong></div>
             <div class="summary-item"><small>朵數</small><strong id="summaryCount"></strong></div>
-            <div class="summary-item wide"><small>花束風格</small><strong id="summaryStyle"></strong></div>
+            <div class="summary-item wide"><small>主要花朵</small><strong id="summaryStyle"></strong></div>
           </div>
           <p class="notice" id="resultStatus" role="status"></p>
         </div>
@@ -60,12 +78,55 @@
           <h1>正在為你創作花束</h1>
           <p class="lead">正在依照你的選擇生成圖片，請稍候一下。</p>
         </div>
-        <div class="output-state" id="outputState" hidden>
-          <p class="eyebrow">DESIGN COMPLETE</p>
-          <h1 tabindex="-1" id="outputTitle">你的專屬花束</h1>
-          <p class="lead" id="outputReply">這是依照前面回答設計的花束。</p>
-          <div class="output-preview" id="outputPreview"></div>
-          <button class="action" id="regenerateButton" type="button">再生成一次</button>
+        <div id="noteState" hidden>
+          <div class="card-heading gift-heading">
+            <p class="eyebrow">05 / 06　寫張小卡</p>
+            <h1 id="noteTitle" tabindex="-1">想對對方說什麼？</h1>
+            <p class="lead">寫幾句話，讓這束花替你送到。</p>
+          </div>
+          <div class="note-paper" id="notePaper" data-paper="ivory">
+            <div class="note-letterhead" aria-hidden="true">✿　A LITTLE NOTE</div>
+            <label class="note-line">給 <input id="noteTo" maxlength="10" placeholder="收花的人" autocomplete="off"></label>
+            <label class="visually-hidden" for="noteMessage">小卡內容</label>
+            <textarea id="noteMessage" maxlength="36" rows="3" placeholder="謝謝你，讓平凡的日子也開了花。"></textarea>
+            <label class="note-line note-sign">來自 <input id="noteFrom" maxlength="10" placeholder="你的署名" autocomplete="off"></label>
+          </div>
+          <div class="paper-tools">
+            <div class="paper-options" role="group" aria-label="卡紙顏色">
+              <button type="button" data-paper-choice="ivory" aria-pressed="true">象牙白</button>
+              <button type="button" data-paper-choice="pink" aria-pressed="false">櫻花粉</button>
+              <button type="button" data-paper-choice="sage" aria-pressed="false">鼠尾草綠</button>
+            </div>
+            <output id="noteCount" aria-live="polite">0 / 36</output>
+          </div>
+          <p class="gift-help">信會裝進花束的小信封。下載互動花信後，收花的人可以拆信。</p>
+          <div class="gift-actions">
+            <button class="action" id="skipNote" type="button">不放小卡</button>
+            <button class="action primary" id="sealNote" type="button" disabled>封好信，插入花束 →</button>
+          </div>
+        </div>
+        <div id="doneState" hidden>
+          <div class="card-heading gift-heading">
+            <p class="eyebrow">06 / 06　完成與分享</p>
+            <h1 id="doneTitle" tabindex="-1">心意，已經包好了。</h1>
+            <p class="lead">每一朵花，都藏著想對你說的話。<br>現在，將這份心意送給重要的人吧。</p>
+          </div>
+          <div class="gift-summary"><strong id="giftSummaryTitle"></strong><p id="giftSummaryFlowers"></p></div>
+          <div class="gift-actions">
+            <button class="action primary" id="viewGift" type="button">預覽收件畫面</button>
+            <button class="action" id="downloadGift" type="button">下載互動花信</button>
+          </div>
+          <p class="gift-help">下載後可將花信檔案傳給對方，用瀏覽器開啟即可拆信。</p>
+          <div class="gift-actions">
+            <button class="action" id="saveImage" type="button">儲存 PNG</button>
+            <button class="action" id="shareImage" type="button">分享圖片</button>
+          </div>
+          <p class="notice" id="giftStatus" role="status"></p>
+          <div class="gift-actions gift-links">
+            <button type="button" id="editNote">修改小卡</button>
+            <button type="button" id="editBouquet">修改花束</button>
+            <button type="button" id="restartGift">再做一束</button>
+          </div>
         </div>
       </section>
       <p class="notice" id="stepStatus" role="status"></p>
@@ -77,8 +138,25 @@
         </div>
       </nav>
     </main>
+    </div>
+    <aside class="gift-preview" id="giftPreview" aria-label="剛生成的花束" hidden>
+      <img id="generatedBouquet" alt="剛生成的專屬花束">
+    </aside>
   </div>
+  <dialog id="giftReader" class="gift-reader" aria-label="收件畫面預覽">
+    <button class="action reader-close" id="closeReader" type="button">關閉預覽</button>
+    <div class="reader-scene">
+      <img id="readerImage" alt="送給你的花束">
+      <button id="openEnvelope" class="envelope-button" type="button">✉ 點我拆信</button>
+      <div class="reader-note" id="readerNote" hidden>
+        <h2 id="readerTo"></h2><p id="readerMessage"></p><p id="readerFrom"></p>
+        <button class="action" id="foldEnvelope" type="button">看花束</button>
+      </div>
+    </div>
+  </dialog>
   <script src="floral-ui.js"></script>
+  <script src="hana-loading.js"></script>
   <script src="bouquet-flow.js"></script>
+  <script src="gift-flow.js"></script>
 </body>
 </html>

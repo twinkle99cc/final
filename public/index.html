@@ -17,7 +17,7 @@
     <main class="studio-card">
       <section id="recipientSelection" aria-labelledby="recipientTitle">
         <div class="card-heading">
-          <p class="eyebrow">STEP 01 / 05</p>
+          <p class="eyebrow">STEP 01 / 06</p>
           <h1 id="recipientTitle" tabindex="-1">這束花想送給誰？</h1>
           <p class="lead">選擇一位收到這份心意的人。</p>
         </div>
@@ -46,20 +46,25 @@
       </section>
       <section id="recipientDetails" aria-labelledby="detailsTitle" hidden>
         <div class="card-heading">
-          <p class="eyebrow">STEP 01 / 05</p>
-          <h1 id="detailsTitle" tabindex="-1">分享對方的喜好</h1>
-          <p class="lead">個性、興趣或喜歡的顏色，都能成為花束的靈感。</p>
+          <p class="eyebrow">STEP 01 / 06</p>
+          <h1 id="detailsTitle" tabindex="-1">你的朋友喜歡什麼？</h1>
+          <p class="lead">一個小習慣、一種顏色，或是一朵特別喜歡的花都可以。</p>
         </div>
-        <span class="recipient-chip">送給 <strong id="recipientName"></strong></span>
+        <div class="recipient-profile">
+          <span class="recipient-avatar" id="recipientAvatar" aria-hidden="true"></span>
+          <div class="recipient-profile-copy">
+            <span>已選擇送禮對象</span>
+            <strong id="recipientName"></strong>
+          </div>
+          <button class="action recipient-change" id="changeRecipient" type="button">更改對象</button>
+        </div>
         <label class="description-label" for="recipientInput">對方的故事與喜好</label>
-        <textarea id="recipientInput" placeholder="例如，她喜歡海邊散步，個性安靜，最喜歡奶油白和小雛菊……"></textarea>
+        <textarea id="recipientInput" rows="4" maxlength="280" placeholder="她喜歡在午後讀書，最愛鈴蘭和鬱金香，不喜歡玫瑰。"></textarea>
+        <p id="hint" aria-live="polite">想不到也沒關係，可以直接挑色系。</p>
         <p class="notice" id="detailNotice" role="status"></p>
         <div class="card-actions">
-          <button class="action" id="changeRecipient" type="button">← 更改對象</button>
-          <div class="action-group">
-            <button class="action" id="skipDescription" type="button">略過填寫</button>
-            <button class="action primary" id="detailsNext" type="button">前往色系 →</button>
-          </div>
+          <button class="action" id="backDescription" type="button">← 上一步</button>
+          <button class="action primary" id="detailsNext" type="button">略過，挑色系 →</button>
         </div>
       </section>
     </main>
@@ -101,8 +106,12 @@
       if (!selected) return;
       selection.hidden = true;
       details.hidden = false;
-      document.getElementById('recipientName').textContent = selected;
+      const selectedChoice = choices.find(choice => choice.dataset.recipient === selected);
+      document.getElementById('recipientName').textContent = selectedChoice.querySelector('strong').textContent;
+      document.getElementById('detailsTitle').textContent = '你的' + selectedChoice.querySelector('strong').textContent + '喜歡什麼？';
+      document.getElementById('recipientAvatar').innerHTML = FloralUI.portrait(selected);
       input.value = draft;
+      updateDescriptionButton();
       document.getElementById('detailNotice').textContent = '';
       document.getElementById('detailsTitle').focus();
     });
@@ -121,8 +130,12 @@
       saveFlow(flow);
       window.location.href = 'pages.html';
     }
-    document.getElementById('skipDescription').addEventListener('click', () => finishDescription(true));
-    document.getElementById('detailsNext').addEventListener('click', () => finishDescription(false));
+    function updateDescriptionButton() {
+      document.getElementById('detailsNext').textContent = input.value.trim() ? '挑選色系 →' : '略過，挑色系 →';
+    }
+    input.addEventListener('input', updateDescriptionButton);
+    document.getElementById('backDescription').addEventListener('click', showSelection);
+    document.getElementById('detailsNext').addEventListener('click', () => finishDescription(!input.value.trim()));
     FloralUI.progress(0);
     updateChoices();
   </script>

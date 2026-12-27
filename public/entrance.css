@@ -1,0 +1,38 @@
+#hanaGate{padding:0;overflow:hidden;background:#f8f1e9;grid-template-columns:100%;text-align:center}
+#hanaGate::backdrop{background:#f8f1e9}
+#hanaGate .mfShop{display:block;background:none;border:0;padding:0;margin:0;width:min(88vw,117vh,1020px);width:min(88vw,117dvh,1020px);color:#233f31;outline:none;transform:translateY(-2.5vh);border-radius:0;cursor:pointer;touch-action:manipulation}
+#hanaGate .mfFace{display:block;position:relative;width:100%;perspective:min(81vw,108vh,920px);perspective-origin:50% 65%}
+#hanaGate svg{display:block;width:100%;height:auto}
+#hanaGate .mfPanel{display:block;position:absolute;left:42.61%;top:41%;width:14.78%;height:48.42%;transform-origin:left center;transition:transform 1s cubic-bezier(.38,0,.2,1);backface-visibility:hidden}
+#hanaGate .mfText{display:block;margin-top:clamp(10px,3vh,24px);font:clamp(14px,1.55vw,18px)/1.6 'Noto Serif TC','PMingLiU',serif;letter-spacing:.14em}
+@media(max-width:600px){#hanaGate .mfShop{width:min(96vw,115dvh)}}
+#hanaGate .mfShop:focus,#hanaGate .mfShop:focus-visible{outline:none;box-shadow:none}
+#hanaGate.keyboard .mfShop:focus .mfText{outline:2px solid #385740;outline-offset:4px;border-radius:4px}
+#hanaGate .mfHit{position:absolute;inset:39.3% 41.7% 8.9%;z-index:2;display:block;pointer-events:auto}
+#hanaGate .mfPanel{pointer-events:none;transition:transform .56s cubic-bezier(.3,.06,.17,1)}
+#hanaGate{background:radial-gradient(ellipse at 50% 40%,#fffdf4,#f6eadd);height:100dvh}
+html:has(#hanaGate[open]){overflow:hidden}
+#hanaGate .mfFace{transform-origin:50% 65%}
+#hanaGate .mfFace>svg{overflow:visible}
+#hanaGate .mfPanel{top:40.71%;height:48.8%;background:#234536;box-shadow:3px 0 4px #122b2255}
+#hanaGate .mfText{margin:clamp(20px,4vh,44px) auto 0;width:max-content;padding:10px 24px;border:1px solid #9d865b;border-radius:32px;background:#fffbef;transition:background .3s,color .3s}
+#hanaGate.peek .mfText,#hanaGate .mfText:hover{background:#214635;color:#fff4dc}
+#hanaGate .mfSign{transform-origin:65px 28px}
+#hanaGate .mfStems{transform-origin:0 -30px}
+@media(prefers-reduced-motion:no-preference){
+ #hanaGate .mfStems{animation:mfBreeze 5s ease-in-out infinite alternate}
+ #hanaGate .mfSign{animation:mfSign 3.6s ease-in-out infinite alternate}
+ #hanaGate.peek .mfPanel{transform:rotateY(14deg)}
+ #hanaGate.enter .mfSign{animation:mfSwing .86s ease-out}
+ #hanaGate.enter .mfPanel{transform:rotateY(89deg);transition:transform .88s cubic-bezier(.35,.05,.18,1)}
+ #hanaGate.enter .mfFace{animation:mfApproach 1.55s cubic-bezier(.58,.02,.78,.4) forwards}
+ #hanaGate.enter .mfText{opacity:0;transition:opacity .22s}
+ #hanaGate.enter,#hanaGate.enter::backdrop{animation:mfFade 1.55s ease-in-out forwards}
+}
+@keyframes mfSign{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes mfSwing{25%{transform:rotate(-17deg)}60%{transform:rotate(10deg)}}
+@keyframes mfBreeze{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}
+@keyframes mfApproach{0%{transform:scale(1)}42%{transform:scale(1.15)}100%{transform:scale(7)}}
+@keyframes mfFade{0%,65%{opacity:1}100%{opacity:0}}
+
+#hanaGate{position:fixed;inset:0;width:100%;height:100dvh;display:grid;place-items:center;overflow:hidden} body{margin:0}
